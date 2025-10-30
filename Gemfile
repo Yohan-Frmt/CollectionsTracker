@@ -13,7 +13,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 gem "devise", "~> 4.9"
 gem "tailwindcss-ruby", "~> 4.1"
-gem "tailwindcss-rails", "~> 4.3"
+gem "tailwindcss-rails", "~> 4.4"
 gem "importmap-rails", "~> 2.2"
 gem "stimulus-rails", "~> 1.3"
 gem 'httparty', "~> 0.23.2"
