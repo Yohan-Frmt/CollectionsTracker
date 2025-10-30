@@ -1,0 +1,37 @@
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Back Button -->
+  <div class="mb-6">
+    <%= link_to @manga,
+                class: "inline-flex items-center text-gray-400 hover:text-white transition-colors" do %>
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+      </svg>
+      Back to <%= @manga.title %>
+    <% end %>
+  </div>
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-4xl font-bold text-white mb-2">Edit Manga</h1>
+    <p class="text-gray-400">Update the details for "<span class="text-gold-400"><%= @manga.title %></span>"</p>
+  </div>
+
+  <!-- Form -->
+  <%= render 'form', manga: @manga %>
+
+  <!-- Danger Zone -->
+  <div class="mt-8 bg-gray-900 border border-red-800 rounded-lg shadow-xl">
+    <div class="px-8 py-6">
+      <h3 class="text-lg font-semibold text-red-400 mb-2">Danger Zone</h3>
+      <p class="text-gray-400 mb-4">Once you delete this manga, there is no going back. Please be certain.</p>
+      <%= link_to @manga, method: :delete,
+                  confirm: "Are you absolutely sure you want to delete '#{@manga.title}'? This action cannot be undone.",
+                  class: "bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-300" do %>
+        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+        </svg>
+        Delete This Manga
+      <% end %>
+    </div>
+  </div>
+</div>

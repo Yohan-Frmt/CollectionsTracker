@@ -1,0 +1,119 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 space-y-4 sm:space-y-0">
+    <div>
+      <h1 class="text-4xl font-bold gradient-text mb-2">Collection Stats</h1>
+      <p class="text-gray-400">An overview of your entire media collection</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <%= link_to mangas_path,
+                  class: "inline-flex items-center px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-all duration-300" do %>
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Back to Shelf
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Top Stats -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <div class="text-sm font-medium text-gray-400">Total Items</div>
+      <div class="mt-2 text-3xl font-bold gradient-text"><%= @total_items %></div>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <div class="text-sm font-medium text-gray-400">Libraries Tracked</div>
+      <div class="mt-2 text-3xl font-bold gradient-text"><%= @counts_by_type.values.count { |c| c.to_i > 0 } %></div>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <div class="text-sm font-medium text-gray-400">Total Value</div>
+      <div class="mt-2 text-3xl font-bold gradient-text">$<%= number_with_precision(@total_value_all.to_f, precision: 2) %></div>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <div class="text-sm font-medium text-gray-400">Average Rating</div>
+      <div class="mt-2 text-3xl font-bold gradient-text">
+        <% if @average_rating_all.present? %>
+          <%= number_with_precision(@average_rating_all.to_f, precision: 2) %>/5
+        <% else %>
+          N/A
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- By Library -->
+  <div class="bg-gray-900 border border-gray-800 rounded-lg p-6 mb-8">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-semibold gradient-text">By Library</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <% { mangas: "Manga", books: "Books", board_games: "Board Games", musics: "Music" }.each do |key, label| %>
+        <div class="glass-card bg-gray-950 border border-gray-800 rounded-lg p-4">
+          <div class="flex items-center justify-between">
+            <div class="text-sm font-medium text-gray-400"><%= label %></div>
+            <div class="text-xs text-gray-500">items</div>
+          </div>
+          <div class="mt-2 text-2xl font-bold gradient-text"><%= @counts_by_type[key].to_i %></div>
+          <div class="mt-3 grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <div class="text-gray-500">Total Value</div>
+              <div class="font-semibold gradient-text">$<%= number_with_precision((@total_value_by_type[key] || 0).to_f, precision: 2) %></div>
+            </div>
+            <div>
+              <div class="text-gray-500">Avg Rating</div>
+              <div class="font-semibold gradient-text">
+                <% avg = @average_rating_by_type[key] %>
+                <% if avg.present? %>
+                  <%= number_with_precision(avg.to_f, precision: 2) %>/5
+                <% else %>
+                  N/A
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- By Status -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-semibold gradient-text">By Status</h2>
+      </div>
+      <% if @by_status.present? %>
+        <ul class="divide-y divide-gray-800">
+          <% @by_status.each do |status, count| %>
+            <li class="py-3 flex items-center justify-between">
+              <span class="text-gray-300"><%= status %></span>
+              <span class="font-semibold gradient-text"><%= count %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <div class="text-gray-400">No data available</div>
+      <% end %>
+    </div>
+
+    <!-- By Genre -->
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-semibold gradient-text">By Genre</h2>
+      </div>
+      <% if @by_genre.present? %>
+        <ul class="divide-y divide-gray-800">
+          <% @by_genre.each do |genre, count| %>
+            <li class="py-3 flex items-center justify-between">
+              <% genre_label = genre.is_a?(Integer) ? Manga.genres.key(genre)&.humanize : genre.to_s.humanize %>
+              <span class="text-gray-300"><%= genre_label || "Unknown" %></span>
+              <span class="font-semibold gradient-text"><%= count %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <div class="text-gray-400">No data available</div>
+      <% end %>
+    </div>
+  </div>
+</div>

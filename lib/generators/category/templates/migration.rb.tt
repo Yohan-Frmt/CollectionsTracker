@@ -1,0 +1,14 @@
+class Create<%= @table_name.camelize %> < ActiveRecord::Migration[8.0]
+  def change
+    create_table :<%= @table_name %> do |t|
+      t.references :user, null: false, foreign_key: true
+      t.string :title, null: false
+      t.string :status
+      t.integer :rating
+      t.decimal :price_paid, precision: 10, scale: 2
+      t.text :notes
+
+      t.timestamps
+    end
+  end
+end

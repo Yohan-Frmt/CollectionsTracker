@@ -1,0 +1,1 @@
+Pocketshelf is a fast, personal catalog built with Ruby on Rails to track your manga, books, board games, and music records. Add items in seconds, rate them, keep notes, and view collection insights—plus a manga-focused dashboard for volumes, value, and genres. Secure accounts, a clean responsive UI, and PWA-ready scaffolding make it simple to organize your media anywhere.

@@ -1,0 +1,8 @@
+ruby_version: 3.1
+fix: false
+parallel: true
+format: progress
+default_ignores: false
+ignore: []
+plugins:
+  - standard-rails

@@ -1,0 +1,8 @@
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-bold text-white">New <%= @class_name %></h1>
+    <%%= link_to "Back", <%= @plural_name %>_path, class: "btn-secondary" %>
+  </div>
+
+  <%%= render "form" %>
+</div>

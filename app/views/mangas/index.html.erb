@@ -1,0 +1,49 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 space-y-4 sm:space-y-0">
+    <div>
+      <h1 class="text-3xl sm:text-4xl font-bold gradient-text mb-2">My Manga Collection</h1>
+      <p class="text-slate-400 text-lg">Click any manga to open and see details</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <%= link_to new_manga_path, class: "btn-primary" do %>
+        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        Add New Manga
+      <% end %>
+      <%= link_to stats_path, class: "px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-all border border-slate-700" do %>
+        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        View Stats
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="glass-card rounded-2xl border border-white/10 p-6 transition-all hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 text-center">
+      <div class="text-3xl font-bold gradient-text mb-2"><%= @mangas.count %></div>
+      <div class="text-slate-400 text-sm">Total Manga</div>
+    </div>
+    <div class="glass-card rounded-2xl border border-white/10 p-6 transition-all hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 text-center">
+      <div class="text-3xl font-bold gradient-text mb-2"><%= @mangas.where(status: 'Completed').count %></div>
+      <div class="text-slate-400 text-sm">Completed</div>
+    </div>
+    <div class="glass-card rounded-2xl border border-white/10 p-6 transition-all hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 text-center">
+      <div class="text-3xl font-bold gradient-text mb-2"><%= @mangas.where(status: 'Reading').count %></div>
+      <div class="text-slate-400 text-sm">Reading</div>
+    </div>
+    <div class="glass-card rounded-2xl border border-white/10 p-6 transition-all hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 text-center">
+      <div class="text-3xl font-bold gradient-text mb-2"><%= @mangas.where(status: 'Plan to Read').count %></div>
+      <div class="text-slate-400 text-sm">Plan to Read</div>
+    </div>
+  </div>
+
+  <!-- Animated Bookshelf -->
+  <%= render 'shared/bookshelf',
+             items: @mangas,
+             item_path: ->(m) { manga_path(m) },
+             edit_item_path: ->(m) { edit_manga_path(m) },
+             delete_confirm_text: "Are you sure you want to delete this manga?" %>
+</div>

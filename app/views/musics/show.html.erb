@@ -1,0 +1,129 @@
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Back Button -->
+  <div class="mb-6">
+    <%= link_to musics_path,
+                class: "inline-flex items-center text-gray-400 hover:text-white transition-colors" do %>
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+      </svg>
+      Back to Collection
+    <% end %>
+  </div>
+
+  <!-- Main Content -->
+  <div class="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden shadow-2xl">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-gray-800 to-gray-900 px-8 py-6 border-b border-gray-800">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+        <div class="flex-1">
+          <h1 class="text-4xl font-bold text-white mb-2"><%= @music.title %></h1>
+          <p class="text-xl text-gray-300">by <%= @music.artist || 'Unknown Artist' %></p>
+        </div>
+
+        <!-- Status and Rating -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-6">
+          <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold
+            <%= case @music.status
+                 when 'Completed' then 'bg-green-900 text-green-200 border border-green-700'
+                 when 'Listening' then 'bg-blue-900 text-blue-200 border border-blue-700'
+                 when 'Plan to Listen' then 'bg-purple-900 text-purple-200 border border-purple-700'
+                 when 'On Hold' then 'bg-yellow-900 text-yellow-200 border border-yellow-700'
+                 when 'Dropped' then 'bg-red-900 text-red-200 border border-red-700'
+                 else 'bg-gray-900 text-gray-200 border border-gray-700'
+                 end %>">
+            <%= @music.status %>
+          </span>
+
+          <% if @music.rating.present? %>
+            <div class="flex items-center bg-gray-800 px-4 py-2 rounded-lg border border-gray-700">
+              <span class="text-gold-400 text-lg mr-2">★</span>
+              <span class="text-gold-400 font-bold text-lg"><%= @music.rating %></span>
+              <span class="text-gray-400 ml-1">/5</span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Section -->
+    <div class="p-8">
+      <!-- Notes Section -->
+      <% if @music.notes.present? %>
+        <div class="mb-8">
+          <h3 class="text-xl font-semibold text-white mb-4 flex items-center">
+            <svg class="w-5 h-5 mr-2 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+            My Notes
+          </h3>
+          <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <p class="text-gray-300 leading-relaxed whitespace-pre-wrap"><%= @music.notes %></p>
+          </div>
+        </div>
+      <% else %>
+        <div class="mb-8">
+          <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 text-center">
+            <p class="text-gray-400 italic">No notes added yet.</p>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Metadata Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+          <h4 class="text-lg font-semibold text-white mb-4">Details</h4>
+          <dl class="space-y-3">
+            <div class="flex justify-between">
+              <dt class="text-gray-400">Status:</dt>
+              <dd class="text-white font-medium"><%= @music.status %></dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-gray-400">Artist:</dt>
+              <dd class="text-white font-medium"><%= @music.artist || 'Unknown' %></dd>
+            </div>
+            <% if @music.rating.present? %>
+              <div class="flex justify-between">
+                <dt class="text-gray-400">My Rating:</dt>
+                <dd class="text-gold-400 font-bold"><%= @music.rating %>/5</dd>
+              </div>
+            <% end %>
+          </dl>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+          <h4 class="text-lg font-semibold text-white mb-4">Timeline</h4>
+          <dl class="space-y-3">
+            <div class="flex justify-between">
+              <dt class="text-gray-400">Added:</dt>
+              <dd class="text-white font-medium"><%= @music.created_at.strftime("%B %d, %Y") %></dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-gray-400">Last Updated:</dt>
+              <dd class="text-white font-medium"><%= @music.updated_at.strftime("%B %d, %Y") %></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-800">
+        <%= link_to edit_music_path(@music),
+                    class: "flex-1 bg-gradient-to-r from-gold-600 to-gold-700 hover:from-gold-700 hover:to-gold-800 text-black font-semibold px-6 py-3 rounded-lg transition-all duration-300 transform hover:scale-105 text-center" do %>
+          <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg>
+          Edit Vinyl
+        <% end %>
+
+        <%= link_to @music, method: :delete,
+                    confirm: "Are you sure you want to delete '#{@music.title}' from your collection?",
+                    class: "flex-1 bg-gray-700 hover:bg-red-600 border border-gray-600 hover:border-red-500 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-300 text-center" do %>
+          <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg>
+          Delete Vinyl
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

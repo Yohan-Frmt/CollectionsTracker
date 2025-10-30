@@ -1,0 +1,120 @@
+<%= form_with(model: board_game, class: "space-y-6") do |form| %>
+<% if board_game.errors.any? %>
+<div class="bg-red-900 border border-red-700 text-red-100 px-4 py-3 rounded-lg">
+  <h4 class="font-bold mb-2"><%= pluralize(board_game.errors.count, "error") %> prohibited this board game from being saved:</h4>
+  <ul class="list-disc list-inside space-y-1">
+    <% board_game.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+</div>
+<% end %>
+
+<div data-controller="autocomplete" data-autocomplete-url-value="/board_games/autocomplete_title" data-autocomplete-min-length-value="2">
+  <%= form.label :title, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    Title <span class="text-ruby-500">*</span>
+    <span class="text-gold-400 text-xs ml-2 font-normal">• Start typing for suggestions</span>
+  <% end %>
+  <%= form.text_field :title,
+    class: "w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all #{board_game.errors[:title].any? ? 'border-red-500 focus:ring-red-500' : ''}",
+    placeholder: "Enter board game title...",
+    autocomplete: "off",
+    required: true,
+    data: { autocomplete_target: "input", action: "input->autocomplete#search keydown->autocomplete#keydown" } %>
+  <% if board_game.errors[:title].any? %>
+    <p class="text-red-400 text-sm mt-1"><%= board_game.errors[:title].first %></p>
+  <% end %>
+</div>
+
+<div data-controller="autocomplete" data-autocomplete-url-value="/board_games/autocomplete_designer" data-autocomplete-min-length-value="2">
+  <%= form.label :designer, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    Designer
+    <span class="text-gold-400 text-xs ml-2 font-normal">• Start typing for suggestions</span>
+  <% end %>
+  <%= form.text_field :designer,
+    class: "w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all #{board_game.errors[:designer].any? ? 'border-red-500 focus:ring-red-500' : ''}",
+    placeholder: "Enter designer name...",
+    autocomplete: "off",
+    data: { autocomplete_target: "input", action: "input->autocomplete#search keydown->autocomplete#keydown" } %>
+  <% if board_game.errors[:designer].any? %>
+    <p class="text-red-400 text-sm mt-1"><%= board_game.errors[:designer].first %></p>
+  <% end %>
+</div>
+
+<div>
+  <%= form.label :status, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    Play Status <span class="text-ruby-500">*</span>
+  <% end %>
+  <%= form.select :status,
+    [
+      ['Plan to Play', 'Plan to Play'],
+      ['Playing', 'Playing'],
+      ['Completed', 'Completed'],
+      ['On Hold', 'On Hold'],
+      ['Dropped', 'Dropped']
+    ],
+    { prompt: board_game.persisted? ? nil : "Select play status..." },
+    { class: "w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all #{board_game.errors[:status].any? ? 'border-red-500 focus:ring-red-500' : ''}", required: true } %>
+  <% if board_game.errors[:status].any? %>
+    <p class="text-red-400 text-sm mt-1"><%= board_game.errors[:status].first %></p>
+  <% end %>
+</div>
+
+<div>
+  <%= form.label :rating, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    My Rating
+    <span class="text-gold-400 text-xs ml-2 font-normal">• Optional</span>
+  <% end %>
+  <div class="flex items-center space-x-3">
+    <%= form.number_field :rating, in: 1..5, step: 1,
+      class: "flex-1 px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all #{board_game.errors[:rating].any? ? 'border-red-500 focus:ring-red-500' : ''}",
+      placeholder: "Rate 1-5" %>
+    <div class="flex items-center space-x-1 text-gold-400">
+      <span class="text-lg">★</span>
+      <span class="text-sm text-gray-400">out of 5</span>
+    </div>
+  </div>
+  <% if board_game.errors[:rating].any? %>
+    <p class="text-red-400 text-sm mt-1"><%= board_game.errors[:rating].first %></p>
+  <% else %>
+    <p class="text-gray-500 text-sm mt-1">Leave blank if you haven't rated it yet</p>
+  <% end %>
+</div>
+
+<div>
+  <%= form.label :notes, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    My Notes & Thoughts
+    <span class="text-gold-400 text-xs ml-2 font-normal">• Optional</span>
+  <% end %>
+  <%= form.text_area :notes, rows: 5,
+    class: "w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all resize-none #{board_game.errors[:notes].any? ? 'border-red-500 focus:ring-red-500' : ''}",
+    placeholder: "Share your thoughts, reviews, or notes about this board game...",
+    maxlength: 1000 %>
+  <div class="flex justify-between items-center mt-1">
+    <% if board_game.errors[:notes].any? %>
+      <p class="text-red-400 text-sm"><%= board_game.errors[:notes].first %></p>
+    <% else %>
+      <p class="text-gray-500 text-sm">What did you think? Strategy, mechanics, replayability?</p>
+    <% end %>
+    <span class="text-gray-400 text-xs" data-controller="character-counter" data-character-counter-max-value="1000">
+      <span data-character-counter-target="count">0</span>/1000
+    </span>
+  </div>
+</div>
+
+<div class="form-actions pt-6 border-top border-gray-800">
+  <div class="flex flex-col sm:flex-row gap-4">
+    <%= form.submit class: "flex-1 btn-primary text-center cursor-pointer" %>
+
+    <% if board_game.persisted? %>
+      <%= link_to board_game, class: "flex-1 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-300 text-center" do %>
+        Cancel
+      <% end %>
+    <% else %>
+      <%= link_to board_games_path, class: "flex-1 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-300 text-center" do %>
+        Cancel
+      <% end %>
+    <% end %>
+  </div>
+</div>
+<% end %>

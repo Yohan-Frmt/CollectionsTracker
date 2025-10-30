@@ -1,0 +1,32 @@
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-bold text-white">My <%= @plural_name.humanize %></h1>
+    <%%= link_to "Add <%= @class_name %>", new_<%= @singular_name %>_path, class: "btn-primary" %>
+  </div>
+
+  <%% if @<%= @plural_name %>.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <%% @<%= @plural_name %>.each do |<%= @singular_name %>| %>
+        <div class="bg-gray-900 border border-gray-800 rounded-lg p-5 flex justify-between items-start">
+          <div>
+            <h2 class="text-xl font-semibold text-white"><%%= link_to <%= @singular_name %>.title, <%= @singular_name %> %></h2>
+            <%% if <%= @singular_name %>.respond_to?(:status) %>
+              <p class="text-gray-500 text-sm">Status: <span class="font-medium text-gray-300"><%%= <%= @singular_name %>.status %></span></p>
+            <%% end %>
+            <%% if <%= @singular_name %>.respond_to?(:rating) && <%= @singular_name %>.rating.present? %>
+              <p class="text-gold-400">★ <%%= <%= @singular_name %>.rating %>/5</p>
+            <%% end %>
+          </div>
+          <div class="flex gap-2">
+            <%%= link_to "Edit", edit_<%= @singular_name %>_path(<%= @singular_name %>), class: "px-3 py-1 rounded bg-gray-800 border border-gray-700 text-gray-200" %>
+            <%%= link_to "Delete", <%= @singular_name %>, method: :delete, confirm: "Delete '#{<%= @singular_name %>.title}'?", class: "px-3 py-1 rounded bg-red-700 border border-red-600 text-white" %>
+          </div>
+        </div>
+      <%% end %>
+    </div>
+  <%% else %>
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6 text-center text-gray-400">
+      No <%= @plural_name.humanize.downcase %> yet. Start by adding one!
+    </div>
+  <%% end %>
+</div>

@@ -1,0 +1,191 @@
+<%= form_with(model: book, class: "space-y-6") do |form| %>
+<!-- Error Messages -->
+<% if book.errors.any? %>
+<div class="bg-red-900 border border-red-700 text-red-100 px-4 py-3 rounded-lg">
+    <h4 class="font-bold mb-2"><%= pluralize(book.errors.count, "error") %> prohibited this book from being saved:</h4>
+    <ul class="list-disc list-inside space-y-1">
+        <% book.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+        <% end %>
+    </ul>
+</div>
+<% end %>
+
+<!-- Title Field with Stimulus Autocomplete -->
+<div data-controller="autocomplete" data-autocomplete-url-value="/books/autocomplete_title" data-autocomplete-min-length-value="2">
+    <%= form.label :title, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    Title <span class="text-ruby-500">*</span>
+    <span class="text-gold-400 text-xs ml-2 font-normal">• Start typing for suggestions</span>
+    <% end %>
+    <%= form.text_field :title,
+    class: "w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all #{book.errors[:title].any? ? 'border-red-500 focus:ring-red-500' : ''}",
+    placeholder: "Enter book title...",
+    autocomplete: "off",
+    required: true,
+    data: {
+    autocomplete_target: "input",
+    action: "input->autocomplete#search keydown->autocomplete#keydown"
+    } %>
+    <% if book.errors[:title].any? %>
+    <p class="text-red-400 text-sm mt-1"><%= book.errors[:title].first %></p>
+    <% end %>
+</div>
+
+<!-- Author Field with Stimulus Autocomplete -->
+<div data-controller="autocomplete" data-autocomplete-url-value="/books/autocomplete_author" data-autocomplete-min-length-value="2">
+    <%= form.label :author, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    Author
+    <span class="text-gold-400 text-xs ml-2 font-normal">• Start typing for suggestions</span>
+    <% end %>
+    <%= form.text_field :author,
+    class: "w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all #{book.errors[:author].any? ? 'border-red-500 focus:ring-red-500' : ''}",
+    placeholder: "Enter author name...",
+    autocomplete: "off",
+    data: {
+    autocomplete_target: "input",
+    action: "input->autocomplete#search keydown->autocomplete#keydown"
+    } %>
+    <% if book.errors[:author].any? %>
+    <p class="text-red-400 text-sm mt-1"><%= book.errors[:author].first %></p>
+    <% end %>
+</div>
+
+<!-- Status Field -->
+<div>
+    <%= form.label :status, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    Reading Status <span class="text-ruby-500">*</span>
+    <% end %>
+    <%= form.select :status,
+    [
+    ['Plan to Read', 'Plan to Read'],
+    ['Reading', 'Reading'],
+    ['Completed', 'Completed'],
+    ['On Hold', 'On Hold'],
+    ['Dropped', 'Dropped']
+    ],
+    { prompt: book.persisted? ? nil : "Select reading status..." },
+    {
+    class: "w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all #{book.errors[:status].any? ? 'border-red-500 focus:ring-red-500' : ''}",
+    required: true
+    } %>
+    <% if book.errors[:status].any? %>
+    <p class="text-red-400 text-sm mt-1"><%= book.errors[:status].first %></p>
+    <% end %>
+
+    <!-- Status Helper Text -->
+    <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+        <div class="flex items-center space-x-2">
+            <div class="w-3 h-3 bg-purple-500 rounded-full"></div>
+            <span class="text-gray-400">Plan to Read</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+            <span class="text-gray-400">Reading</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+            <span class="text-gray-400">Completed</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+            <span class="text-gray-400">On Hold</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+            <span class="text-gray-400">Dropped</span>
+        </div>
+    </div>
+</div>
+
+<!-- Rating Field -->
+<div>
+    <%= form.label :rating, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    My Rating
+    <span class="text-gold-400 text-xs ml-2 font-normal">• Optional</span>
+    <% end %>
+    <div class="flex items-center space-x-3">
+        <%= form.number_field :rating,
+        in: 1..5,
+        step: 1,
+        class: "flex-1 px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all #{book.errors[:rating].any? ? 'border-red-500 focus:ring-red-500' : ''}",
+        placeholder: "Rate 1-5" %>
+        <div class="flex items-center space-x-1 text-gold-400">
+            <span class="text-lg">★</span>
+            <span class="text-sm text-gray-400">out of 5</span>
+        </div>
+    </div>
+    <% if book.errors[:rating].any? %>
+    <p class="text-red-400 text-sm mt-1"><%= book.errors[:rating].first %></p>
+    <% else %>
+    <p class="text-gray-500 text-sm mt-1">Leave blank if you haven't rated it yet</p>
+    <% end %>
+
+    <!-- Rating Helper -->
+    <div class="mt-2 text-xs text-gray-400">
+        <div class="grid grid-cols-5 gap-2">
+            <div class="text-center">
+                <div class="text-red-400">1 ★</div>
+                <div>Poor</div>
+            </div>
+            <div class="text-center">
+                <div class="text-orange-400">2 ★</div>
+                <div>Fair</div>
+            </div>
+            <div class="text-center">
+                <div class="text-yellow-400">3 ★</div>
+                <div>Good</div>
+            </div>
+            <div class="text-center">
+                <div class="text-green-400">4 ★</div>
+                <div>Great</div>
+            </div>
+            <div class="text-center">
+                <div class="text-gold-400">5 ★</div>
+                <div>Masterpiece</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notes Field -->
+<div>
+    <%= form.label :notes, class: "block text-sm font-semibold text-gray-300 mb-2" do %>
+    My Notes & Thoughts
+    <span class="text-gold-400 text-xs ml-2 font-normal">• Optional</span>
+    <% end %>
+    <%= form.text_area :notes,
+    rows: 5,
+    class: "w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all resize-none #{book.errors[:notes].any? ? 'border-red-500 focus:ring-red-500' : ''}",
+    placeholder: "Share your thoughts, reviews, or notes about this book...",
+    maxlength: 1000 %>
+    <div class="flex justify-between items-center mt-1">
+        <% if book.errors[:notes].any? %>
+        <p class="text-red-400 text-sm"><%= book.errors[:notes].first %></p>
+        <% else %>
+        <p class="text-gray-500 text-sm">What did you think? Any memorable quotes or chapters?</p>
+        <% end %>
+        <span class="text-gray-400 text-xs" data-controller="character-counter" data-character-counter-max-value="1000">
+        <span data-character-counter-target="count">0</span>/1000
+      </span>
+    </div>
+</div>
+
+<!-- Form Actions -->
+<div class="form-actions pt-6 border-t border-gray-800">
+    <div class="flex flex-col sm:flex-row gap-4">
+        <%= form.submit class: "flex-1 btn-primary text-center cursor-pointer" %>
+
+        <% if book.persisted? %>
+        <%= link_to book,
+        class: "flex-1 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-300 text-center" do %>
+        Cancel
+        <% end %>
+        <% else %>
+        <%= link_to books_path,
+        class: "flex-1 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-300 text-center" do %>
+        Cancel
+        <% end %>
+        <% end %>
+    </div>
+</div>
+<% end %>

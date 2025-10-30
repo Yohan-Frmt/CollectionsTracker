@@ -1,0 +1,31 @@
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-bold text-white">My Board Games</h1>
+    <%= link_to "Add Board Game", new_board_game_path, class: "btn-primary" %>
+  </div>
+
+  <% if @board_games.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <% @board_games.each do |board_game| %>
+        <div class="bg-gray-900 border border-gray-800 rounded-lg p-5 flex justify-between items-start">
+          <div>
+            <h2 class="text-xl font-semibold text-white"><%= link_to board_game.title, board_game %></h2>
+            <p class="text-gray-400">by <%= board_game.designer.presence || 'Unknown' %></p>
+            <p class="text-gray-500 text-sm">Status: <span class="font-medium text-gray-300"><%= board_game.status %></span></p>
+            <% if board_game.rating.present? %>
+              <p class="text-gold-400">★ <%= board_game.rating %>/5</p>
+            <% end %>
+          </div>
+          <div class="flex gap-2">
+            <%= link_to "Edit", edit_board_game_path(board_game), class: "px-3 py-1 rounded bg-gray-800 border border-gray-700 text-gray-200" %>
+            <%= link_to "Delete", board_game, method: :delete, confirm: "Delete '#{board_game.title}'?", class: "px-3 py-1 rounded bg-red-700 border border-red-600 text-white" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6 text-center text-gray-400">
+      No board games yet. Start by adding one!
+    </div>
+  <% end %>
+</div>

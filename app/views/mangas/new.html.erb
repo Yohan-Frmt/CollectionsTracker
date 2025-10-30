@@ -1,0 +1,17 @@
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="mb-6">
+    <%= link_to mangas_path, class: "inline-flex items-center text-slate-400 hover:text-white transition-colors" do %>
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+      </svg>
+      Back to Collection
+    <% end %>
+  </div>
+
+  <div class="mb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold gradient-text mb-2">Add New Manga</h1>
+    <p class="text-slate-400 text-lg">Add a new manga to your personal collection</p>
+  </div>
+
+  <%= render 'form', manga: @manga %>
+</div>

@@ -1,0 +1,148 @@
+<%# Updated Shared Bookshelf component with animation integration
+    Locals:
+      - items: an enumerable of items responding to: id, title, author (optional), status (optional)
+      - item_path: a proc/lambda that takes the item and returns its show path
+      - edit_item_path: a proc/lambda that takes the item and returns its edit path
+      - delete_confirm_text: optional string for confirmation on delete
+      - delete_method: default :delete
+%>
+<% delete_method ||= :delete %>
+<% confirm_text = delete_confirm_text || "Are you sure you want to remove this item?" %>
+
+<div class="bookshelf rounded-xl border border-gray-800/60">
+  <% if items.present? %>
+    <div data-controller="shelf" class="shelf-stack">
+      <div data-shelf-target="items" class="hidden">
+        <% items.each do |item| %>
+          <% # Choose dimensions based on manga format when available, else fallback to rating/pseudo-random %>
+          <% width_class, height_class = begin
+            fmt = (item.respond_to?(:format) && item.format.present?) ? item.format.to_s : nil
+            if fmt
+              case fmt
+              when 'bunkoban'
+                ['w-8 sm:w-10 md:w-10', 'h-40 sm:h-48 md:h-56 lg:h-64']
+              when 'tankobon'
+                ['w-10 sm:w-11 md:w-11', 'h-44 sm:h-52 md:h-64 lg:h-72']
+              when 'kanzenban', 'aizoban'
+                ['w-12 sm:w-14 md:w-14', 'h-48 sm:h-56 md:h-72 lg:h-80']
+              when 'omnibus'
+                ['w-14 sm:w-16 md:w-16', 'h-48 sm:h-56 md:h-72 lg:h-80']
+              when 'digital'
+                ['w-8 sm:w-10 md:w-10', 'h-44 sm:h-52 md:h-64 lg:h-72']
+              else
+                ['w-10 sm:w-11 md:w-11', 'h-44 sm:h-52 md:h-64 lg:h-72']
+              end
+            else
+              # Fallback: use rating if present, else stable pseudo-random width; height default
+              rating = (item.respond_to?(:rating) && item.rating.present?) ? item.rating.to_f : nil
+              width = if rating
+                if rating >= 4.5
+                  'w-14 sm:w-16 md:w-16'
+                elsif rating >= 4.0
+                  'w-12 sm:w-14 md:w-14'
+                elsif rating >= 3.0
+                  'w-11 sm:w-12 md:w-12'
+                elsif rating >= 2.0
+                  'w-10 sm:w-11 md:w-11'
+                else
+                  'w-8 sm:w-10 md:w-10'
+                end
+              else
+                # Stable pseudo-random width using id/title
+                seed = 0
+                if item.respond_to?(:id) && item.id
+                  seed += item.id.to_i
+                end
+                if item.respond_to?(:title) && item.title
+                  seed += item.title.to_s.each_byte.sum
+                end
+                bucket = seed % 10
+                case bucket
+                when 0 then 'w-8  sm:w-10 md:w-10' # thinner
+                when 1, 2, 3 then 'w-10 sm:w-11 md:w-11' # common
+                when 4, 5, 6 then 'w-11 sm:w-12 md:w-12' # very common
+                when 7, 8 then 'w-12 sm:w-14 md:w-14' # uncommon thick
+                else 'w-14 sm:w-16 md:w-16' # rare very thick
+                end
+              end
+              [width, 'h-44 sm:h-52 md:h-64 lg:h-72']
+            end
+          end %>
+
+          <% # Color by status if available %>
+          <% color_class = case (item.respond_to?(:status) ? item.status : nil)
+          when 'Completed' then 'from-green-600 to-green-700 border-green-800'
+          when 'Reading' then 'from-blue-600 to-blue-700 border-blue-800'
+          when 'Plan to Read' then 'from-purple-600 to-purple-700 border-purple-800'
+          when 'On Hold' then 'from-yellow-500 to-yellow-600 border-yellow-700 text-black'
+          when 'Dropped' then 'from-red-600 to-red-700 border-red-800'
+          else 'from-gold-700 to-gold-800 border-gold-900 text-black'
+          end %>
+
+          <div class="spine group relative select-none cursor-pointer transition-all duration-300 hover:-translate-y-3 hover:scale-105 hover:z-30 <%= width_class %> <%= height_class %>"
+               title="<%= item.title %>"
+               data-action="click->shelf#open"
+               data-title="<%= html_escape(item.title) %>"
+               data-author="<%= html_escape(item.respond_to?(:author) ? (item.author || '') : '') %>"
+               data-status="<%= html_escape(item.respond_to?(:status) ? (item.status || '') : '') %>"
+               data-rating="<%= item.respond_to?(:rating) ? (item.rating || '') : '' %>"
+               data-notes="<%= html_escape(item.respond_to?(:notes) ? (item.notes || '') : '') %>"
+               data-edit-url="<%= (defined?(edit_item_path) && edit_item_path) ? edit_item_path.call(item) : '' %>"
+               data-view-url="<%= (defined?(item_path) && item_path) ? item_path.call(item) : '' %>"
+               data-cover-url="<%= item.respond_to?(:cover_image_url) && item.cover_image_url.present? ? html_escape(item.cover_image_url) : '' %>"
+          >
+            <div class="spine-body bg-gradient-to-b <%= color_class %> border-y border-x-0 rounded-t-sm rounded-b-sm h-full w-full shadow-spine flex justify-center overflow-hidden transition-all duration-300 group-hover:brightness-110">
+              <div class="spine-text text-left px-1">
+                <div class="text-sm font-black tracking-tight leading-tight line-clamp-1 text-shadow-sm">
+                  <%= truncate(item.title, length: 25) %>
+                </div>
+                <% if item.respond_to?(:author) && item.author.present? %>
+                  <div class="text-[11px] opacity-90 mt-2 line-clamp-1 text-shadow-sm">
+                    by <%= truncate(item.author, length: 20) %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <%# Hover info card - appears when the book is pulled out %>
+            <div class="spine-cap-top" aria-hidden="true"></div>
+            <div class="spine-cap-bottom" aria-hidden="true"></div>
+          </div>
+        <% end %>
+      </div>
+
+      <div data-shelf-target="rows" class="relative"></div>
+
+      <!-- Bookshelf Frame -->
+      <div class="shelf-frame-left" aria-hidden="true"></div>
+      <div class="shelf-frame-right" aria-hidden="true"></div>
+      <div class="shelf-frame-top" aria-hidden="true"></div>
+      <div class="shelf-frame-bottom" aria-hidden="true"></div>
+    </div>
+  <% else %>
+    <!-- Empty bookshelf -->
+    <div class="shelf-stack">
+      <div class="shelf-frame-left" aria-hidden="true"></div>
+      <div class="shelf-frame-right" aria-hidden="true"></div>
+      <div class="shelf-frame-top" aria-hidden="true"></div>
+      <div class="shelf-frame-bottom" aria-hidden="true"></div>
+      <div class="shelf-row relative z-10">
+        <div class="shelf-wood" aria-hidden="true"></div>
+        <div class="px-6 py-16 text-center text-gray-300">
+          <div class="text-7xl mb-6">📚</div>
+          <div class="text-2xl font-semibold mb-2">Your shelf is empty</div>
+          <div class="text-gray-400 mb-6">Start building your collection!</div>
+          <% if defined?(new_item_path) && new_item_path %>
+            <%= link_to new_item_path,
+                        class: "inline-flex items-center px-4 py-2 bg-gold-600 hover:bg-gold-700 text-black font-semibold rounded-lg transition-all duration-300 transform hover:scale-105" do %>
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+              Add First Item
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
